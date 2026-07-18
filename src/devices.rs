@@ -23,9 +23,19 @@ pub struct MuxerDevice {
 impl From<&MuxerDevice> for plist::Dictionary {
     fn from(device: &MuxerDevice) -> Self {
         let mut p = plist::Dictionary::new();
+        // Compatibility with legacy AltServer-Linux:
+        // make it use the usbmuxd Connect proxy instead of directly
+        // decoding NetworkAddress.
+        let advertised_connection_type =
+            if device.connection_type == "Network" {
+                "USB".to_string()
+            } else {
+                device.connection_type.clone()
+            };
+
         p.insert(
             "ConnectionType".into(),
-            device.connection_type.clone().into(),
+            advertised_connection_type.into(),
         );
         p.insert("DeviceID".into(), device.device_id.into());
         p.insert("InterfaceIndex".into(), device.interface_index.into());
